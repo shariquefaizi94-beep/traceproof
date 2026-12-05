@@ -1,0 +1,48 @@
+name: Verify public PyPI installation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/verify-pypi.yml"
+permissions:
+  contents: read
+jobs:
+  public-install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download public distribution and compare checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/pypi-verify"
+          cd "$RUNNER_TEMP/pypi-verify"
+          python -m pip --isolated download --index-url https://pypi.org/simple --no-cache-dir --no-deps --only-binary=:all: traceproof-agent-audit==0.2.0
+          gh release download v0.2.0 --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS.txt
+          python - <<'PY'
+          import hashlib, pathlib
+          wheel = pathlib.Path("traceproof_agent_audit-0.2.0-py3-none-any.whl")
+          expected = {pathlib.Path(line.split()[1]).name: line.split()[0] for line in pathlib.Path("SHA256SUMS.txt").read_text().splitlines()}
+          actual = hashlib.sha256(wheel.read_bytes()).hexdigest()
+          assert actual == expected[wheel.name], "Public PyPI wheel differs from GitHub Release"
+          print("Verified identical public wheel SHA-256:", actual)
+          PY
+      - name: Install into a clean environment and test
+        run: |
+          cd "$RUNNER_TEMP/pypi-verify"
+          python -m venv .venv
+          .venv/bin/python -m pip install --no-deps ./traceproof_agent_audit-0.2.0-py3-none-any.whl
+          .venv/bin/python -c "from importlib.metadata import version; assert version('traceproof-agent-audit') == '0.2.0'"
+          .venv/bin/traceproof --help
+          .venv/bin/traceproof-playground --help
+          .venv/bin/traceproof --policy "$GITHUB_WORKSPACE/examples/policy.json" --trace "$GITHUB_WORKSPACE/examples/valid.jsonl"
+          set +e
+          .venv/bin/traceproof --policy "$GITHUB_WORKSPACE/examples/policy.json" --trace "$GITHUB_WORKSPACE/examples/violations.jsonl"
+          code=$?
+          set -e
+          test "$code" -eq 1
