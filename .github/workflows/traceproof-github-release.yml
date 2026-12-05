@@ -1,0 +1,88 @@
+name: Publish tagged GitHub release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "releases/v*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: traceproof-github-release
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Select versioned release notes
+        id: meta
+        run: |
+          python - <<'PY'
+          import os, pathlib, re, tomllib
+          project = tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]
+          version = project["version"]
+          assert re.fullmatch(r"\d+\.\d+\.\d+", version), "Use an explicit stable version"
+          assert project["license"] == "MIT"
+          assert pathlib.Path(f"releases/v{version}.md").is_file(), "Missing release notes"
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              print(f"version={version}", file=f)
+          PY
+      - run: python -m pip install "mcp==1.29.0" "langgraph==1.0.5" build twine
+      - run: python -m unittest discover -v
+      - name: Build and validate release
+        run: |
+          python -m build
+          python -m twine check --strict dist/*
+          python -m pip install --no-deps dist/*.whl
+          cd "$RUNNER_TEMP"
+          traceproof --help
+          traceproof-playground --help
+          python -c "from importlib.metadata import metadata; assert metadata('traceproof-agent-audit')['License-Expression'] == 'MIT'"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: github-release-package
+          path: dist/*
+          if-no-files-found: error
+
+  github-release:
+    if: github.ref == 'refs/heads/main'
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-release-package
+          path: dist
+      - name: Publish release without replacing existing assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.package.outputs.version }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $tag already exists; leaving it unchanged."
+            exit 0
+          fi
+          sha256sum dist/*.whl dist/*.tar.gz > dist/SHA256SUMS.txt
+          gh release create "$tag" dist/*.whl dist/*.tar.gz dist/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "TraceProof $tag" --notes-file "releases/$tag.md"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url,tagName,assets
