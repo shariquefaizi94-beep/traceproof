@@ -10,3 +10,7 @@ Help improve trace verification with reproducible fixtures, explicit invariants 
 Do not submit real customer logs, secret tokens, personal data or proprietary prompts. For suspected security issues, avoid public disclosure of exploitable details or sensitive evidence; contact the repository owner privately through an existing trusted channel.
 
 TraceProof is available under the [MIT License](LICENSE). Contributions to TraceProof should be compatible with that license; third-party dependencies retain their own licenses.
+
+## Start contributing
+
+Read the [roadmap](ROADMAP.md), [code of conduct](CODE_OF_CONDUCT.md), and [support guide](SUPPORT.md). Open a focused [issue](https://github.com/shariquefaizi94-beep/traceproof/issues/new/choose) before large changes. For pull requests, describe the expected invariant and include test evidence. Follow the [security policy](SECURITY.md) for suspected vulnerabilities.

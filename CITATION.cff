@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use TraceProof in research or documentation, please cite this software."
+type: software
+title: "TraceProof: Local-first verification of AI agent execution traces"
+authors:
+  - family-names: Faizi
+    given-names: Sharique
+version: 0.2.0
+date-released: 2026-12-05
+license: MIT
+repository-code: "https://github.com/shariquefaizi94-beep/traceproof"
+url: "https://shariquefaizi94-beep.github.io/traceproof/"
+keywords:
+  - agentic AI
+  - audit traces
+  - verification
+  - policy as code

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation and support
+    url: https://github.com/shariquefaizi94-beep/traceproof/blob/main/SUPPORT.md
+    about: Installation, troubleshooting, and usage questions
+  - name: Security reporting guidance
+    url: https://github.com/shariquefaizi94-beep/traceproof/blob/main/SECURITY.md
+    about: Report vulnerabilities without exposing sensitive evidence publicly

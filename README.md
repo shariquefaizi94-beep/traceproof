@@ -116,14 +116,25 @@ Open http://127.0.0.1:8765. The server is a local development tool, not a public
 python -m unittest discover -v
 ```
 
-A scoped [GitHub Actions workflow](https://github.com/shariquefaizi94-beep/traceproof/actions/workflows/traceproof.yml) runs the tests when TraceProof files change. The v0.2 GitHub Actions run passed 47 Python tests (including LangGraph and MCP integration) and 3 Java Spring AI tests, plus wheel build and cross-language verification. [Verified standalone run](https://github.com/shariquefaizi94-beep/traceproof/actions/runs/47489340184). The local suite passed 45 tests and skipped two optional LangGraph tests because the dependency was absent locally. The MCP test is skipped if the optional SDK is absent. The framework examples are synthetic and do not call a live model. The package passed release validation on the new repository. The static product website is deployed on GitHub Pages; The package is published to PyPI.
+A scoped [GitHub Actions workflow](https://github.com/shariquefaizi94-beep/traceproof/actions/workflows/traceproof.yml) runs the tests when TraceProof files change. The v0.2 GitHub Actions run passed 47 Python tests (including LangGraph and MCP integration) and 3 Java Spring AI tests, plus wheel build and cross-language verification. [Verified standalone run](https://github.com/shariquefaizi94-beep/traceproof/actions/runs/47489340184). The local suite passed 45 tests and skipped two optional LangGraph tests because the dependency was absent locally. The MCP test is skipped if the optional SDK is absent. The framework examples are synthetic and do not call a live model. The package passed release validation on the new repository. The static product website is deployed on GitHub Pages; the package is published to PyPI.
 
 ## Limitations
 
 A pass **does not establish that an agent was safe in the real world**. An attacker can fabricate or omit trace events. TraceProof is not a runtime enforcement layer, an authentication provider, a signature verifier, a semantic citation validator, or an end-to-end security scanner. It checks the supplied schema, explicitly declared policy and event ordering. Token accounting relies on the producer. Approval identities are assertions, not cryptographically authenticated evidence. Exact action equality is not a general business-argument validator. The examples use synthetic data.
 
-## Contribute responsibly
+## Community & project resources
 
-Read [contribution guidelines](CONTRIBUTING.md) and [trace format](docs/format.md). Share minimal, redacted fixtures and reproducible results. Never paste real credentials, customer records, sensitive prompts or proprietary traces into public issues.
+| Resource | Purpose |
+|---|---|
+| [Roadmap](ROADMAP.md) | Candidate improvements and priorities |
+| [Changelog](CHANGELOG.md) | Released features and publication history |
+| [Contributing](CONTRIBUTING.md) | Contribution workflow and regression tests |
+| [Report a bug or request a feature](https://github.com/shariquefaizi94-beep/traceproof/issues/new/choose) | Structured issue templates |
+| [Support](SUPPORT.md) | Usage and troubleshooting |
+| [Security policy](SECURITY.md) | Responsible vulnerability reporting |
+| [Code of conduct](CODE_OF_CONDUCT.md) | Community expectations |
+| [Verified PyPI installation](https://github.com/shariquefaizi94-beep/traceproof/actions/runs/47491675364) | Public wheel checksum and clean installation test |
+
+Share minimal, redacted fixtures and reproducible results. Never paste real credentials, customer records, sensitive prompts or proprietary traces into public issues. Star the repository if it is useful, and share concrete feedback on what would improve your workflow.
 
 Built by [Sharique Faizi](https://github.com/shariquefaizi94-beep). Related: [Production AI Engineering Playbook](https://github.com/shariquefaizi94-beep/shariquefaizi94-beep/tree/main/production-ai-engineering-playbook).
