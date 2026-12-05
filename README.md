@@ -41,7 +41,7 @@ python -m traceproof --policy examples/policy.json --trace examples/violations.j
 
 The first command exits 0; the second exits 1. Use `--format json` for CI or programmatic consumption. Exit code 2 means malformed or unreadable input; treat both 1 and 2 as blocked releases.
 
-Optional local package installation: `python -m pip install .` exposes the `traceproof` command. The distribution has not been published to PyPI. The MIT-licensed wheel and source archive passed package validation and are available from the [original validated release artifacts](https://github.com/shariquefaizi94-beep/shariquefaizi94-beep/actions/runs/47488952668) (artifact retention is 14 days). PyPI Trusted Publishing is prepared but requires account-level publisher registration.
+Optional local package installation: `python -m pip install .` exposes the `traceproof` command. The distribution has not been published to PyPI. The MIT-licensed wheel and source archive passed package validation and are available from the [standalone release validation artifacts](https://github.com/shariquefaizi94-beep/traceproof/actions/runs/47489340182) (artifact retention is 14 days). PyPI Trusted Publishing is prepared but requires account-level publisher registration.
 
 ## What it verifies
 
@@ -107,7 +107,7 @@ Open http://127.0.0.1:8765. The server is a local development tool, not a public
 python -m unittest discover -v
 ```
 
-A scoped [GitHub Actions workflow](https://github.com/shariquefaizi94-beep/traceproof/actions/workflows/traceproof.yml) runs the tests when TraceProof files change. The v0.2 GitHub Actions run passed 47 Python tests (including LangGraph and MCP integration) and 3 Java Spring AI tests, plus wheel build and cross-language verification. [Verified run](https://github.com/shariquefaizi94-beep/shariquefaizi94-beep/actions/runs/47487788691). The local suite passed 45 tests and skipped two optional LangGraph tests because the dependency was absent locally. The MCP test is skipped if the optional SDK is absent. The framework examples are synthetic and do not call a live model. No package has been uploaded to PyPI or website deployed.
+A scoped [GitHub Actions workflow](https://github.com/shariquefaizi94-beep/traceproof/actions/workflows/traceproof.yml) runs the tests when TraceProof files change. The v0.2 GitHub Actions run passed 47 Python tests (including LangGraph and MCP integration) and 3 Java Spring AI tests, plus wheel build and cross-language verification. [Verified standalone run](https://github.com/shariquefaizi94-beep/traceproof/actions/runs/47489340184). The local suite passed 45 tests and skipped two optional LangGraph tests because the dependency was absent locally. The MCP test is skipped if the optional SDK is absent. The framework examples are synthetic and do not call a live model. The package passed release validation on the new repository. PyPI registration and public Pages hosting remain pending.
 
 ## Limitations
 
