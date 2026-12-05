@@ -52,6 +52,10 @@ The first command exits 0; the second exits 1. Use `--format json` for CI or pro
 
 The MIT-licensed wheel and source archive are available on [PyPI](https://pypi.org/project/traceproof-agent-audit/0.2.0/) and [GitHub Release v0.2.0](https://github.com/shariquefaizi94-beep/traceproof/releases/tag/v0.2.0), with SHA-256 checksums. The exact GitHub Release distribution files were uploaded via [Trusted Publishing](https://github.com/shariquefaizi94-beep/traceproof/actions/runs/47491519770); no permanent PyPI token is stored.
 
+### Docker / GitHub Packages
+
+Use the versioned GitHub Container Registry image to verify evidence without setting up Python. See the [container quick start](docs/container.md) for the exact pull and run commands, read-only file mounts, supported platform and registry visibility requirements.
+
 ## What it verifies
 
 | Check | Evidence |

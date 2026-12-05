@@ -1,0 +1,144 @@
+name: Publish TraceProof container
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/traceproof-container.yml"
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Published stable release tag (blank uses latest release)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: traceproof-container-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/shariquefaizi94-beep/traceproof
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Resolve published release and verify wheel checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag || '' }}
+        run: |
+          set -euo pipefail
+          tag="$RELEASE_TAG"
+          if [[ -z "$tag" ]]; then
+            tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          fi
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Expected a stable release tag vX.Y.Z"; exit 1; }
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease --jq 'if .isDraft or .isPrerelease then "unstable" else "stable" end' | grep -x stable
+          version="${tag#v}"
+          revision="$(git rev-parse --verify "refs/tags/$tag^{commit}")"
+          context="$RUNNER_TEMP/traceproof-container"
+          mkdir -p "$context/dist"
+          cp Dockerfile "$context/Dockerfile"
+          git archive "$revision" examples | tar -x -C "$context"
+          git show "$revision:pyproject.toml" > "$context/release.toml"
+          python - "$context/release.toml" "$version" <<'PY'
+          import sys, tomllib
+          with open(sys.argv[1], "rb") as f:
+              project = tomllib.load(f)["project"]
+          assert project["name"] == "traceproof-agent-audit"
+          assert project["version"] == sys.argv[2]
+          assert project["license"] == "MIT"
+          PY
+          rm "$context/release.toml"
+          wheel="traceproof_agent_audit-$version-py3-none-any.whl"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$context/dist" --pattern "$wheel" --pattern SHA256SUMS.txt
+          python - "$context/dist" "$wheel" <<'PY'
+          import hashlib, pathlib, re, sys
+          directory = pathlib.Path(sys.argv[1])
+          wheel = sys.argv[2]
+          matches = []
+          for line in (directory / "SHA256SUMS.txt").read_text().splitlines():
+              fields = line.split()
+              if len(fields) == 2 and pathlib.Path(fields[1].lstrip("*")).name == wheel:
+                  matches.append(fields[0].lower())
+          assert len(matches) == 1 and re.fullmatch(r"[0-9a-f]{64}", matches[0])
+          actual = hashlib.sha256((directory / wheel).read_bytes()).hexdigest()
+          assert actual == matches[0], "Release checksum mismatch"
+          print("Verified release wheel SHA-256:", actual)
+          PY
+          rm "$context/dist/SHA256SUMS.txt"
+          printf 'VERSION=%s\nREVISION=%s\nBUILD_CONTEXT=%s\n' "$version" "$revision" "$context" >> "$GITHUB_ENV"
+      - name: Build versioned Linux amd64 image
+        run: |
+          docker build --pull --platform linux/amd64 \
+            --label "org.opencontainers.image.version=$VERSION" \
+            --label "org.opencontainers.image.revision=$REVISION" \
+            --tag "$IMAGE:$VERSION" "$BUILD_CONTEXT"
+      - name: Test container before publishing
+        run: |
+          set -euo pipefail
+          flags=(--rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges)
+          docker run "${flags[@]}" "$IMAGE:$VERSION" --help
+          docker run "${flags[@]}" --entrypoint python "$IMAGE:$VERSION" -c 'import os,sys; from importlib.metadata import version; assert os.getuid() != 0; assert version("traceproof-agent-audit") == sys.argv[1]' "$VERSION"
+          docker run "${flags[@]}" "$IMAGE:$VERSION" --policy /opt/traceproof/examples/policy.json --trace /opt/traceproof/examples/valid.jsonl --format json
+          set +e
+          docker run "${flags[@]}" "$IMAGE:$VERSION" --policy /opt/traceproof/examples/policy.json --trace /opt/traceproof/examples/violations.jsonl --format json
+          code=$?
+          set -e
+          test "$code" -eq 1
+          set +e
+          docker run "${flags[@]}" "$IMAGE:$VERSION" --policy /opt/traceproof/examples/policy.json --trace /missing.jsonl
+          code=$?
+          set -e
+          test "$code" -eq 2
+      - name: Publish OCI image and verify registry pull
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+          GHCR_USER: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          export DOCKER_CONFIG="$(mktemp -d)"
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true; rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+          # Preserve an already published immutable version tag.
+          if docker manifest inspect "$IMAGE:$VERSION" > /dev/null 2>&1; then
+            echo "Version $VERSION already published; verifying existing image without overwriting it."
+          else
+            docker push "$IMAGE:$VERSION"
+          fi
+          docker image rm "$IMAGE:$VERSION"
+          docker pull "$IMAGE:$VERSION"
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --entrypoint python "$IMAGE:$VERSION" -c 'from importlib.metadata import version; import sys; assert version("traceproof-agent-audit") == sys.argv[1]' "$VERSION"
+          test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$IMAGE:$VERSION")" = "$REVISION"
+          digest="$(docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$VERSION")"
+          echo "Published and verified: $digest"
+          {
+            echo "## TraceProof container published"
+            echo "- Version: `$IMAGE:$VERSION`"
+            echo "- Registry digest: `$digest`"
+            echo "- Source revision: `$REVISION`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          docker logout ghcr.io
+          if docker manifest inspect "$IMAGE:$VERSION" >/dev/null 2>&1; then
+            echo "Anonymous registry manifest access verified." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Anonymous access not verified. Newly published GHCR packages default to private; the repository owner may make the package public in its settings." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
