@@ -94,6 +94,35 @@ class VerifierTests(unittest.TestCase):
     def test_budget(self):
         e = events(); e[6]["tokens"] = 401
         self.assertIn("TOKEN_BUDGET", codes(run(e)))
+    def test_unicode_line_separators_in_strings(self):
+        e = events(); e[4]["action"]["arguments"]["note"] = "a\u2028b\u2029c\x85d"
+        e[3]["action"]["arguments"]["note"] = e[4]["action"]["arguments"]["note"]
+        trace = "\n".join(json.dumps(x, ensure_ascii=False) for x in e)
+        self.assertEqual(verify(POLICY, trace)["status"], "PASS")
+    def test_crlf_line_numbers(self):
+        e = events(); e[0]["principal"] = "other"
+        trace = "\r\n".join(json.dumps(x) for x in e)
+        result = verify(POLICY, trace)
+        self.assertEqual([(f["code"], f["line"]) for f in result["findings"]], [("IDENTITY_MISMATCH", 1)])
+    def test_line_numbers_count_blank_lines(self):
+        e = events(); e[0]["principal"] = "other"; e[-1]["seq"] = 99
+        lines = [json.dumps(x) for x in e]
+        trace = "\n\n".join(lines)
+        found = {f["code"]: f["line"] for f in verify(POLICY, trace)["findings"]}
+        self.assertEqual(found["IDENTITY_MISMATCH"], 1)
+        self.assertEqual(found["SEQUENCE"], 2 * len(lines) - 1)
+    def test_token_budget_reported_once(self):
+        e = events(); usage = next(x for x in e if x["event"] == "usage")
+        usage["tokens"] = 10**9
+        extra = copy.deepcopy(usage); extra["tokens"] = 1
+        i = e.index(usage); e.insert(i + 1, extra)
+        for n, x in enumerate(e, 1): x["seq"] = n
+        found = [f for f in run(e)["findings"] if f["code"] == "TOKEN_BUDGET"]
+        self.assertEqual(len(found), 1)
+    def test_call_budget_reported_once(self):
+        policy = json.loads(POLICY); policy["max_calls"] = 0
+        found = [f for f in run(events(), json.dumps(policy))["findings"] if f["code"] == "CALL_BUDGET"]
+        self.assertEqual(len(found), 1)
     def test_malformed(self):
         with self.assertRaises(InputError): verify(POLICY, "{")
     def test_duplicate_key(self):

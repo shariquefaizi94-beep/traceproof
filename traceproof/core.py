@@ -106,7 +106,11 @@ FIELDS = {
 def parse_trace(text):
     _bounded(text)
     events = []
-    for line_no, line in enumerate(text.splitlines(), 1):
+    # Split on "\n" only: str.splitlines() also breaks on U+2028, U+2029, \x85
+    # and other separators that JSON permits unescaped inside strings, which
+    # would cut a valid event in half and skew reported line numbers.
+    for line_no, line in enumerate(text.split("\n"), 1):
+        line = line.removesuffix("\r")
         if not line.strip():
             continue
         if len(events) >= MAX_EVENTS:
@@ -200,7 +204,7 @@ def verify(policy_text: str, trace_text: str) -> dict[str, Any]:
             if a["call_id"] in calls:
                 flag("CALL_REPLAY", line, "call ID already used in run")
             calls.add(a["call_id"])
-            if call_count > policy["max_calls"]:
+            if call_count == policy["max_calls"] + 1:
                 flag("CALL_BUDGET", line, "tool-call budget exceeded")
             rule = policy["tools"].get(a["tool"])
             if a["tenant"] != tenant or rule is None or a["resource"] not in rule["resources"]:
@@ -218,8 +222,9 @@ def verify(policy_text: str, trace_text: str) -> dict[str, Any]:
                     used_approvals.add(aid)
         elif kind == "usage":
             usage_count += 1
+            over = token_count > policy["max_tokens"]
             token_count += e["tokens"]
-            if token_count > policy["max_tokens"]:
+            if not over and token_count > policy["max_tokens"]:
                 flag("TOKEN_BUDGET", line, "reported token budget exceeded")
     if not usage_count:
         flag("USAGE_MISSING", last_line, "no token usage event supplied")

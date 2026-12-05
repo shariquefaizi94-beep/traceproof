@@ -15,4 +15,7 @@ The verifier evaluates supplied evidence only; it neither authenticates the evid
 
 ## Unreleased
 
+- Fix: traces are split on `\n` (with optional `\r`) only, so JSON strings containing U+2028, U+2029 or `\x85` no longer break parsing or shift reported line numbers.
+- Change: `TOKEN_BUDGET` and `CALL_BUDGET` are reported once, at the first event that exceeds the limit, instead of on every later event.
+
 See [roadmap](ROADMAP.md) for proposed work. Items there are not committed release dates.
