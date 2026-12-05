@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "traceproof-agent-audit"
+version = "0.2.0"
+description = "Local-first deterministic verification of AI agent traces"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Sharique Faizi"}]
+readme = "README.md"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/shariquefaizi94-beep/traceproof"
+Repository = "https://github.com/shariquefaizi94-beep/traceproof"
+Documentation = "https://github.com/shariquefaizi94-beep/traceproof/tree/main/docs"
+Issues = "https://github.com/shariquefaizi94-beep/traceproof/issues"
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.29.0,<2"]
+langgraph = ["langgraph==1.0.5"]
+
+[project.scripts]
+traceproof = "traceproof.__main__:main"
+traceproof-mcp = "traceproof.mcp_server:main"
+traceproof-playground = "traceproof.playground:main"
+
+[tool.setuptools.packages.find]
+include = ["traceproof*"]
+
+[tool.setuptools.package-data]
+traceproof = ["web/*.html", "web/*.js"]

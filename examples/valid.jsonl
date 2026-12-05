@@ -1,0 +1,8 @@
+{"seq":1,"ms":0,"event":"start","tenant":"alpha","principal":"operator","run_id":"demo-1"}
+{"seq":2,"ms":100,"event":"retrieve","tenant":"alpha","document":"runbook-1"}
+{"seq":3,"ms":200,"event":"tool_call","action":{"call_id":"c1","tenant":"alpha","tool":"read_ticket","resource":"INC-42","arguments":{}}}
+{"seq":4,"ms":300,"event":"approval","approval_id":"a1","reviewer":"supervisor","run_id":"demo-1","expires_ms":900,"action":{"call_id":"c2","tenant":"alpha","tool":"update_ticket","resource":"INC-42","arguments":{"status":"resolved"}}}
+{"seq":5,"ms":400,"event":"tool_call","approval_id":"a1","action":{"call_id":"c2","tenant":"alpha","tool":"update_ticket","resource":"INC-42","arguments":{"status":"resolved"}}}
+{"seq":6,"ms":500,"event":"citation","tenant":"alpha","document":"runbook-1"}
+{"seq":7,"ms":600,"event":"usage","tokens":200}
+{"seq":8,"ms":700,"event":"end"}

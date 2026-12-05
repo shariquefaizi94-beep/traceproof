@@ -1,0 +1,63 @@
+name: TraceProof checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install "mcp==1.29.0" "langgraph==1.0.5"
+      - run: python -m unittest discover -v
+      - name: Verify exit codes
+        run: |
+          python -m traceproof --policy examples/policy.json --trace examples/valid.jsonl
+          set +e
+          python -m traceproof --policy examples/policy.json --trace examples/violations.jsonl
+          code=$?
+          set -e
+          test "$code" -eq 1
+      - name: Build and smoke-test wheel
+        run: |
+          python -m pip wheel --no-deps -w "$RUNNER_TEMP/wheels" .
+          python -m pip install --no-deps "$RUNNER_TEMP"/wheels/*.whl
+          cd "$RUNNER_TEMP"
+          python -c "from importlib.resources import files; assert files('traceproof').joinpath('web','index.html').is_file()"
+          traceproof --help
+          traceproof-playground --help
+      - name: Upload verified wheel
+        uses: actions/upload-artifact@v4
+        with:
+          name: traceproof-wheel
+          path: ${{ runner.temp }}/wheels/*.whl
+          if-no-files-found: error
+          retention-days: 14
+  spring-ai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: integrations/spring-ai/pom.xml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: mvn -B -ntp -f integrations/spring-ai/pom.xml test
+      - name: Cross-language verification
+        run: |
+          python -m traceproof --policy examples/policy.json --trace integrations/spring-ai/target/safe.jsonl
+          set +e
+          python -m traceproof --policy examples/policy.json --trace integrations/spring-ai/target/unsafe.jsonl
+          code=$?
+          set -e
+          test "$code" -eq 1
