@@ -1,0 +1,103 @@
+name: Publish TraceProof wiki
+on:
+  push:
+    branches: [main]
+    paths:
+      - "wiki/**"
+      - ".github/workflows/traceproof-wiki.yml"
+  gollum:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: traceproof-wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # A native Home page creation triggers the initial sync. Later edits are
+    # not triggers; update versioned wiki source or dispatch explicitly.
+    if: github.event_name != 'gollum' || (github.event.pages[0].action == 'created' && github.event.pages[0].page_name == 'Home')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Sync versioned documentation to the native wiki
+        env:
+          WIKI_TOKEN: ${{ github.token }}
+          TRIGGER_EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          export GIT_TERMINAL_PROMPT=0
+          auth="$(printf 'x-access-token:%s' "$WIKI_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          remote="https://github.com/$GITHUB_REPOSITORY.wiki.git"
+          wiki_dir="$RUNNER_TEMP/traceproof-wiki"
+          # GitHub creates the wiki Git repository when the first page is saved.
+          if ! git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" clone "$remote" "$wiki_dir"; then
+            echo "## Wiki source ready; native Wiki unavailable" >> "$GITHUB_STEP_SUMMARY"
+            echo "Create the first Home page in the repository Wiki with the text TRACEPROOF_WIKI_INIT, then run this workflow if the creation event does not trigger it." >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::The native wiki repository could not be cloned. It may need first-page initialization or workflow access."
+            if [[ "$TRIGGER_EVENT" == "push" ]]; then exit 0; fi
+            exit 1
+          fi
+          # Validate all targets and preserve unmanaged pages. Never remove files.
+          python - "$GITHUB_WORKSPACE/wiki" "$wiki_dir" "$GITHUB_REPOSITORY" <<'PY'
+          import pathlib, re, sys
+          source, target = map(pathlib.Path, sys.argv[1:3])
+          repo = sys.argv[3]
+          marker = "<!-- traceproof-managed-wiki:"
+          pages = sorted(source.glob("*.md"))
+          assert len(pages) >= 3 and (source / "Home.md").is_file()
+          names = {p.name for p in pages}
+          proposed = {}
+          pattern = re.compile(r"\]\(\./([A-Za-z0-9_-]+\.md)\)")
+          for p in pages:
+              content = p.read_text(encoding="utf-8")
+              assert content.startswith(marker), f"Unmarked source: {p.name}"
+              for name in pattern.findall(content):
+                  assert name in names, f"Broken wiki link: {name}"
+              dest = target / p.name
+              if dest.exists():
+                  old = dest.read_text(encoding="utf-8")
+                  seed = p.name == "Home.md" and old.strip() == "TRACEPROOF_WIKI_INIT"
+                  if marker not in old and not seed:
+                      raise SystemExit(f"Refusing to overwrite an unmanaged Wiki page: {p.name}")
+              proposed[dest] = pattern.sub(
+                  lambda m: f"](https://github.com/{repo}/wiki/{m.group(1)[:-3]})",
+                  content,
+              )
+          for dest, content in proposed.items():
+              dest.write_text(content, encoding="utf-8")
+          print(f"Prepared {len(proposed)} managed wiki Markdown files")
+          PY
+          git -C "$wiki_dir" config user.name "github-actions[bot]"
+          git -C "$wiki_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for page in "$GITHUB_WORKSPACE"/wiki/*.md; do
+            git -C "$wiki_dir" add -- "$(basename "$page")"
+          done
+          if git -C "$wiki_dir" diff --cached --quiet; then
+            echo "Wiki already up to date."
+          else
+            git -C "$wiki_dir" commit -m "Sync TraceProof documentation from main"
+            git -C "$wiki_dir" -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin HEAD
+          fi
+          local_sha="$(git -C "$wiki_dir" rev-parse HEAD)"
+          remote_sha="$(git -C "$wiki_dir" -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" ls-remote origin HEAD | cut -f1)"
+          test "$local_sha" = "$remote_sha"
+          echo "Published and verified native wiki commit: $local_sha"
+          {
+            echo "## TraceProof Wiki synced"
+            echo "Wiki: https://github.com/$GITHUB_REPOSITORY/wiki"
+            echo "Verified commit: $local_sha"
+          } >> "$GITHUB_STEP_SUMMARY"

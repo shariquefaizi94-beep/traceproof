@@ -128,6 +128,8 @@ A pass **does not establish that an agent was safe in the real world**. An attac
 
 ## Community & project resources
 
+Explore the [TraceProof documentation wiki source](wiki/Home.md), covering architecture, trace formats, integrations, container usage, CI, security, troubleshooting and contributions.
+
 | Resource | Purpose |
 |---|---|
 | [Roadmap](ROADMAP.md) | Candidate improvements and priorities |
