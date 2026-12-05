@@ -6,13 +6,14 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-167D70?style=flat-square)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/shariquefaizi94-beep/traceproof?style=flat-square&color=167D70)](https://github.com/shariquefaizi94-beep/traceproof/releases/tag/v0.2.0)
+[![PyPI](https://img.shields.io/pypi/v/traceproof-agent-audit?style=flat-square&color=167D70)](https://pypi.org/project/traceproof-agent-audit/0.2.0/)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
 [![MCP](https://img.shields.io/badge/MCP-stdio-405873?style=flat-square)](traceproof/mcp_server.py)
 [![TraceProof checks](https://github.com/shariquefaizi94-beep/traceproof/actions/workflows/traceproof.yml/badge.svg)](https://github.com/shariquefaizi94-beep/traceproof/actions/workflows/traceproof.yml)
 [![Tests](https://img.shields.io/badge/CI%20tests-50%20passed-167D70?style=flat-square)](tests/)
 [![Stars](https://img.shields.io/github/stars/shariquefaizi94-beep/traceproof?style=flat-square)](https://github.com/shariquefaizi94-beep/traceproof/stargazers)
 
-[**Live website**](https://shariquefaizi94-beep.github.io/traceproof/) · [Download v0.2.0](https://github.com/shariquefaizi94-beep/traceproof/releases/tag/v0.2.0) · [Quick start](#quick-start) · [Showcase](#showcase) · [Connect an AI agent](#connect-an-ai-agent) · [Trace format](docs/format.md)
+[**Install from PyPI**](https://pypi.org/project/traceproof-agent-audit/0.2.0/) · [**Live website**](https://shariquefaizi94-beep.github.io/traceproof/) · [Download v0.2.0](https://github.com/shariquefaizi94-beep/traceproof/releases/tag/v0.2.0) · [Quick start](#quick-start) · [Showcase](#showcase) · [Connect an AI agent](#connect-an-ai-agent) · [Trace format](docs/format.md)
 
 </div>
 
@@ -30,7 +31,15 @@ A simulated IT support agent reads a ticket, receives independent approval for a
 
 ## Quick start
 
-Python 3.10 or newer is sufficient. This is the official standalone TraceProof repository.
+Python 3.10 or newer is sufficient. Install the published package in a virtual environment:
+
+```bash
+python -m pip install traceproof-agent-audit
+traceproof --help
+traceproof-playground
+```
+
+For the reproducible fixtures and development workflow, clone the official repository:
 
 ```bash
 git clone https://github.com/shariquefaizi94-beep/traceproof.git
@@ -41,7 +50,7 @@ python -m traceproof --policy examples/policy.json --trace examples/violations.j
 
 The first command exits 0; the second exits 1. Use `--format json` for CI or programmatic consumption. Exit code 2 means malformed or unreadable input; treat both 1 and 2 as blocked releases.
 
-Optional local package installation: `python -m pip install .` exposes the `traceproof` command. The distribution has not been published to PyPI. The MIT-licensed wheel and source archive passed package validation and are available permanently as [GitHub Release v0.2.0](https://github.com/shariquefaizi94-beep/traceproof/releases/tag/v0.2.0), with SHA-256 checksums. Download the wheel and install it with `python -m pip install ./traceproof_agent_audit-0.2.0-py3-none-any.whl`. [Release validation run](https://github.com/shariquefaizi94-beep/traceproof/actions/runs/47489561473). PyPI Trusted Publishing is prepared but requires account-level publisher registration.
+The MIT-licensed wheel and source archive are available on [PyPI](https://pypi.org/project/traceproof-agent-audit/0.2.0/) and [GitHub Release v0.2.0](https://github.com/shariquefaizi94-beep/traceproof/releases/tag/v0.2.0), with SHA-256 checksums. The exact GitHub Release distribution files were uploaded via [Trusted Publishing](https://github.com/shariquefaizi94-beep/traceproof/actions/runs/47491519770); no permanent PyPI token is stored.
 
 ## What it verifies
 
@@ -75,7 +84,7 @@ Install the optional MCP integration in a virtual environment:
 ```bash
 python -m venv .venv
 # Activate the environment for your OS
-python -m pip install ".[mcp]"
+python -m pip install "traceproof-agent-audit[mcp]"
 python -m traceproof.mcp_server
 ```
 
@@ -107,7 +116,7 @@ Open http://127.0.0.1:8765. The server is a local development tool, not a public
 python -m unittest discover -v
 ```
 
-A scoped [GitHub Actions workflow](https://github.com/shariquefaizi94-beep/traceproof/actions/workflows/traceproof.yml) runs the tests when TraceProof files change. The v0.2 GitHub Actions run passed 47 Python tests (including LangGraph and MCP integration) and 3 Java Spring AI tests, plus wheel build and cross-language verification. [Verified standalone run](https://github.com/shariquefaizi94-beep/traceproof/actions/runs/47489340184). The local suite passed 45 tests and skipped two optional LangGraph tests because the dependency was absent locally. The MCP test is skipped if the optional SDK is absent. The framework examples are synthetic and do not call a live model. The package passed release validation on the new repository. The static product website is deployed on GitHub Pages; PyPI registration remains pending.
+A scoped [GitHub Actions workflow](https://github.com/shariquefaizi94-beep/traceproof/actions/workflows/traceproof.yml) runs the tests when TraceProof files change. The v0.2 GitHub Actions run passed 47 Python tests (including LangGraph and MCP integration) and 3 Java Spring AI tests, plus wheel build and cross-language verification. [Verified standalone run](https://github.com/shariquefaizi94-beep/traceproof/actions/runs/47489340184). The local suite passed 45 tests and skipped two optional LangGraph tests because the dependency was absent locally. The MCP test is skipped if the optional SDK is absent. The framework examples are synthetic and do not call a live model. The package passed release validation on the new repository. The static product website is deployed on GitHub Pages; The package is published to PyPI.
 
 ## Limitations
 
