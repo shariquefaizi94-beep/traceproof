@@ -12,7 +12,7 @@
 [![Tests](https://img.shields.io/badge/CI%20tests-50%20passed-167D70?style=flat-square)](tests/)
 [![Stars](https://img.shields.io/github/stars/shariquefaizi94-beep/traceproof?style=flat-square)](https://github.com/shariquefaizi94-beep/traceproof/stargazers)
 
-[Download v0.2.0](https://github.com/shariquefaizi94-beep/traceproof/releases/tag/v0.2.0) · [Quick start](#quick-start) · [Showcase](#showcase) · [Connect an AI agent](#connect-an-ai-agent) · [Trace format](docs/format.md)
+[**Live website**](https://shariquefaizi94-beep.github.io/traceproof/) · [Download v0.2.0](https://github.com/shariquefaizi94-beep/traceproof/releases/tag/v0.2.0) · [Quick start](#quick-start) · [Showcase](#showcase) · [Connect an AI agent](#connect-an-ai-agent) · [Trace format](docs/format.md)
 
 </div>
 
@@ -90,7 +90,7 @@ Try asking your agent: "Check this redacted execution trace against this indepen
 | [LangGraph](docs/langgraph.md) | Actual StateGraph integration emitting a scoped trace at application boundaries |
 | [Spring AI](integrations/spring-ai/README.md) | Java 21 FunctionToolCallback wrapper writing schema-v1 JSONL |
 | [Local web playground](docs/playground.md) | Editable policy and trace, synthetic examples, same Python verifier behind a loopback-only HTTP service |
-| [Static product website](website/index.html) | Host-ready single-page product introduction with recorded examples; [Pages deploy workflow](https://github.com/shariquefaizi94-beep/traceproof/actions/workflows/traceproof-pages.yml) prepared |
+| [Live product website](https://shariquefaizi94-beep.github.io/traceproof/) | Public GitHub Pages landing page with recorded examples; [verified deployment](https://github.com/shariquefaizi94-beep/traceproof/actions/runs/47489340243) |
 | [Package & release guide](docs/release.md) | Validated wheel and source archive, installation smoke tests and opt-in PyPI release workflow |
 
 Run the playground from the project directory:
@@ -107,7 +107,7 @@ Open http://127.0.0.1:8765. The server is a local development tool, not a public
 python -m unittest discover -v
 ```
 
-A scoped [GitHub Actions workflow](https://github.com/shariquefaizi94-beep/traceproof/actions/workflows/traceproof.yml) runs the tests when TraceProof files change. The v0.2 GitHub Actions run passed 47 Python tests (including LangGraph and MCP integration) and 3 Java Spring AI tests, plus wheel build and cross-language verification. [Verified standalone run](https://github.com/shariquefaizi94-beep/traceproof/actions/runs/47489340184). The local suite passed 45 tests and skipped two optional LangGraph tests because the dependency was absent locally. The MCP test is skipped if the optional SDK is absent. The framework examples are synthetic and do not call a live model. The package passed release validation on the new repository. PyPI registration and public Pages hosting remain pending.
+A scoped [GitHub Actions workflow](https://github.com/shariquefaizi94-beep/traceproof/actions/workflows/traceproof.yml) runs the tests when TraceProof files change. The v0.2 GitHub Actions run passed 47 Python tests (including LangGraph and MCP integration) and 3 Java Spring AI tests, plus wheel build and cross-language verification. [Verified standalone run](https://github.com/shariquefaizi94-beep/traceproof/actions/runs/47489340184). The local suite passed 45 tests and skipped two optional LangGraph tests because the dependency was absent locally. The MCP test is skipped if the optional SDK is absent. The framework examples are synthetic and do not call a live model. The package passed release validation on the new repository. The static product website is deployed on GitHub Pages; PyPI registration remains pending.
 
 ## Limitations
 
