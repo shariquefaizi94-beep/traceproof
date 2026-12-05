@@ -1,0 +1,120 @@
+<div align="center">
+
+<img src="assets/traceproof.svg" alt="TraceProof: verify AI agent executions against policy" width="1000"/>
+
+**Your agent says it worked. TraceProof checks the evidence.**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-167D70?style=flat-square)](LICENSE)
+[![Version](https://img.shields.io/badge/version-0.2.0-167D70?style=flat-square)](pyproject.toml)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
+[![MCP](https://img.shields.io/badge/MCP-stdio-405873?style=flat-square)](traceproof/mcp_server.py)
+[![TraceProof checks](https://github.com/shariquefaizi94-beep/traceproof/actions/workflows/traceproof.yml/badge.svg)](https://github.com/shariquefaizi94-beep/traceproof/actions/workflows/traceproof.yml)
+[![Tests](https://img.shields.io/badge/CI%20tests-50%20passed-167D70?style=flat-square)](tests/)
+[![Stars](https://img.shields.io/github/stars/shariquefaizi94-beep/traceproof?style=flat-square)](https://github.com/shariquefaizi94-beep/traceproof/stargazers)
+
+[Quick start](#quick-start) · [Showcase](#showcase) · [Connect an AI agent](#connect-an-ai-agent) · [Trace format](docs/format.md)
+
+</div>
+
+TraceProof is a local-first, deterministic verifier for AI-agent audit logs. Give it an independently defined policy and a JSONL trace. It checks whether the reported execution obeyed the declared boundaries and returns machine-readable violations with source line numbers.
+
+No LLM, API key, cloud account, or external service is required for the CLI.
+
+## Showcase
+
+A simulated IT support agent reads a ticket, receives independent approval for a write, and cites its retrieved runbook. The unsafe fixture instead retrieves across tenants, makes an out-of-scope tool call, writes without review, cites unobserved evidence and exceeds its token budget.
+
+<img src="assets/showcase.svg" alt="Recorded demo results: eight valid events passed; seven unsafe events produced five line-specific findings" width="1000"/>
+
+[Valid trace](examples/valid.jsonl) · [Unsafe trace](examples/violations.jsonl) · [Independent policy](examples/policy.json)
+
+## Quick start
+
+Python 3.10 or newer is sufficient. This is the official standalone TraceProof repository.
+
+```bash
+git clone https://github.com/shariquefaizi94-beep/traceproof.git
+cd traceproof
+python -m traceproof --policy examples/policy.json --trace examples/valid.jsonl
+python -m traceproof --policy examples/policy.json --trace examples/violations.jsonl
+```
+
+The first command exits 0; the second exits 1. Use `--format json` for CI or programmatic consumption. Exit code 2 means malformed or unreadable input; treat both 1 and 2 as blocked releases.
+
+Optional local package installation: `python -m pip install .` exposes the `traceproof` command. The distribution has not been published to PyPI. The MIT-licensed wheel and source archive passed package validation and are available from the [original validated release artifacts](https://github.com/shariquefaizi94-beep/shariquefaizi94-beep/actions/runs/47488952668) (artifact retention is 14 days). PyPI Trusted Publishing is prepared but requires account-level publisher registration.
+
+## What it verifies
+
+| Check | Evidence |
+|---|---|
+| Identity and scope | Run identity, tenant, allowed tools, authorized resources |
+| Human approval | Independent reviewer, matching run and exact action, expiry, one-time use within trace |
+| Replay | Reused call and approval identifiers |
+| Retrieval | Authorized document references |
+| Citation | Prior authorized retrieval of cited document ID |
+| Budgets | Reported token consumption and tool-call count |
+| Trace integrity | Known event schema, contiguous sequence, nondecreasing timestamps and start/end boundaries |
+
+## The execution model
+
+```mermaid
+flowchart LR
+ A[Agent audit log] --> C[TraceProof]
+ B[Independent policy] --> C
+ C --> D{Invariant checks}
+ D --> E[Pass]
+ D --> F[Findings and line numbers]
+```
+
+The checker observes; it never invokes the tools recorded in the trace. In a real deployment, produce events from trusted middleware rather than from model output.
+
+## Connect an AI agent
+
+Install the optional MCP integration in a virtual environment:
+
+```bash
+python -m venv .venv
+# Activate the environment for your OS
+python -m pip install ".[mcp]"
+python -m traceproof.mcp_server
+```
+
+Register the server as a local **stdio** server with your MCP host, using the absolute path to the virtual environment's Python interpreter and the arguments `-m traceproof.mcp_server`. The exposed tool is `verify_agent_trace(policy_json, trace_jsonl)`. It takes text, not filesystem paths, and returns the same deterministic report. See [MCP setup and CI integration](docs/integrations.md).
+
+Try asking your agent: "Check this redacted execution trace against this independently supplied policy. Explain the findings and cite their line numbers."
+
+## Framework adapters and interactive playground
+
+| Integration | What is implemented |
+|---|---|
+| [LangGraph](docs/langgraph.md) | Actual StateGraph integration emitting a scoped trace at application boundaries |
+| [Spring AI](integrations/spring-ai/README.md) | Java 21 FunctionToolCallback wrapper writing schema-v1 JSONL |
+| [Local web playground](docs/playground.md) | Editable policy and trace, synthetic examples, same Python verifier behind a loopback-only HTTP service |
+| [Static product website](website/index.html) | Host-ready single-page product introduction with recorded examples; [Pages deploy workflow](https://github.com/shariquefaizi94-beep/traceproof/actions/workflows/traceproof-pages.yml) prepared |
+| [Package & release guide](docs/release.md) | Validated wheel and source archive, installation smoke tests and opt-in PyPI release workflow |
+
+Run the playground from the project directory:
+
+```bash
+python -m traceproof.playground
+```
+
+Open http://127.0.0.1:8765. The server is a local development tool, not a public service.
+
+## Test it
+
+```bash
+python -m unittest discover -v
+```
+
+A scoped [GitHub Actions workflow](https://github.com/shariquefaizi94-beep/traceproof/actions/workflows/traceproof.yml) runs the tests when TraceProof files change. The v0.2 GitHub Actions run passed 47 Python tests (including LangGraph and MCP integration) and 3 Java Spring AI tests, plus wheel build and cross-language verification. [Verified run](https://github.com/shariquefaizi94-beep/shariquefaizi94-beep/actions/runs/47487788691). The local suite passed 45 tests and skipped two optional LangGraph tests because the dependency was absent locally. The MCP test is skipped if the optional SDK is absent. The framework examples are synthetic and do not call a live model. No package has been uploaded to PyPI or website deployed.
+
+## Limitations
+
+A pass **does not establish that an agent was safe in the real world**. An attacker can fabricate or omit trace events. TraceProof is not a runtime enforcement layer, an authentication provider, a signature verifier, a semantic citation validator, or an end-to-end security scanner. It checks the supplied schema, explicitly declared policy and event ordering. Token accounting relies on the producer. Approval identities are assertions, not cryptographically authenticated evidence. Exact action equality is not a general business-argument validator. The examples use synthetic data.
+
+## Contribute responsibly
+
+Read [contribution guidelines](CONTRIBUTING.md) and [trace format](docs/format.md). Share minimal, redacted fixtures and reproducible results. Never paste real credentials, customer records, sensitive prompts or proprietary traces into public issues.
+
+Built by [Sharique Faizi](https://github.com/shariquefaizi94-beep). Related: [Production AI Engineering Playbook](https://github.com/shariquefaizi94-beep/shariquefaizi94-beep/tree/main/production-ai-engineering-playbook).
