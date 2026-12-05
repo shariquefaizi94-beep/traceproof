@@ -88,7 +88,7 @@ jobs:
           printf 'VERSION=%s\nREVISION=%s\nBUILD_CONTEXT=%s\n' "$version" "$revision" "$context" >> "$GITHUB_ENV"
       - name: Build versioned Linux amd64 image
         run: |
-          docker build --pull --platform linux/amd64 \
+          docker build --pull --platform linux/amd64 --provenance=false --sbom=false \
             --label "org.opencontainers.image.version=$VERSION" \
             --label "org.opencontainers.image.revision=$REVISION" \
             --tag "$IMAGE:$VERSION" "$BUILD_CONTEXT"
@@ -122,7 +122,7 @@ jobs:
           if docker manifest inspect "$IMAGE:$VERSION" > /dev/null 2>&1; then
             echo "Version $VERSION already published; verifying existing image without overwriting it."
           else
-            docker push "$IMAGE:$VERSION"
+            docker push --platform linux/amd64 "$IMAGE:$VERSION"
           fi
           docker image rm "$IMAGE:$VERSION"
           docker pull "$IMAGE:$VERSION"
@@ -132,9 +132,9 @@ jobs:
           echo "Published and verified: $digest"
           {
             echo "## TraceProof container published"
-            echo "- Version: `$IMAGE:$VERSION`"
-            echo "- Registry digest: `$digest`"
-            echo "- Source revision: `$REVISION`"
+            printf -- '- Version: `%s`\n' "$IMAGE:$VERSION"
+            printf -- '- Registry digest: `%s`\n' "$digest"
+            printf -- '- Source revision: `%s`\n' "$REVISION"
           } >> "$GITHUB_STEP_SUMMARY"
           docker logout ghcr.io
           if docker manifest inspect "$IMAGE:$VERSION" >/dev/null 2>&1; then
