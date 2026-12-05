@@ -5,14 +5,14 @@
 **Your agent says it worked. TraceProof checks the evidence.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-167D70?style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.2.0-167D70?style=flat-square)](pyproject.toml)
+[![Release](https://img.shields.io/github/v/release/shariquefaizi94-beep/traceproof?style=flat-square&color=167D70)](https://github.com/shariquefaizi94-beep/traceproof/releases/tag/v0.2.0)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
 [![MCP](https://img.shields.io/badge/MCP-stdio-405873?style=flat-square)](traceproof/mcp_server.py)
 [![TraceProof checks](https://github.com/shariquefaizi94-beep/traceproof/actions/workflows/traceproof.yml/badge.svg)](https://github.com/shariquefaizi94-beep/traceproof/actions/workflows/traceproof.yml)
 [![Tests](https://img.shields.io/badge/CI%20tests-50%20passed-167D70?style=flat-square)](tests/)
 [![Stars](https://img.shields.io/github/stars/shariquefaizi94-beep/traceproof?style=flat-square)](https://github.com/shariquefaizi94-beep/traceproof/stargazers)
 
-[Quick start](#quick-start) · [Showcase](#showcase) · [Connect an AI agent](#connect-an-ai-agent) · [Trace format](docs/format.md)
+[Download v0.2.0](https://github.com/shariquefaizi94-beep/traceproof/releases/tag/v0.2.0) · [Quick start](#quick-start) · [Showcase](#showcase) · [Connect an AI agent](#connect-an-ai-agent) · [Trace format](docs/format.md)
 
 </div>
 
@@ -41,7 +41,7 @@ python -m traceproof --policy examples/policy.json --trace examples/violations.j
 
 The first command exits 0; the second exits 1. Use `--format json` for CI or programmatic consumption. Exit code 2 means malformed or unreadable input; treat both 1 and 2 as blocked releases.
 
-Optional local package installation: `python -m pip install .` exposes the `traceproof` command. The distribution has not been published to PyPI. The MIT-licensed wheel and source archive passed package validation and are available from the [standalone release validation artifacts](https://github.com/shariquefaizi94-beep/traceproof/actions/runs/47489340182) (artifact retention is 14 days). PyPI Trusted Publishing is prepared but requires account-level publisher registration.
+Optional local package installation: `python -m pip install .` exposes the `traceproof` command. The distribution has not been published to PyPI. The MIT-licensed wheel and source archive passed package validation and are available permanently as [GitHub Release v0.2.0](https://github.com/shariquefaizi94-beep/traceproof/releases/tag/v0.2.0), with SHA-256 checksums. Download the wheel and install it with `python -m pip install ./traceproof_agent_audit-0.2.0-py3-none-any.whl`. [Release validation run](https://github.com/shariquefaizi94-beep/traceproof/actions/runs/47489561473). PyPI Trusted Publishing is prepared but requires account-level publisher registration.
 
 ## What it verifies
 
