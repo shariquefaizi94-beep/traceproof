@@ -21,6 +21,10 @@ TraceProof is a local-first, deterministic verifier for AI-agent audit logs. Giv
 
 No LLM, API key, cloud account, or external service is required for the CLI.
 
+> [!TIP]
+> If TraceProof is useful or interesting to you, **[give it a ⭐](https://github.com/shariquefaizi94-beep/traceproof/stargazers)** — it helps other engineers find it.
+
+
 ## Production evidence (unreleased on main)
 
 - Context-bound HMAC audit attestations: verify exact policy, trace, independent audit result, expected run and freshness; authentic failures remain failures.
@@ -80,6 +84,20 @@ Use the versioned GitHub Container Registry image to verify evidence without set
 
 ## The execution model
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/architecture-dark.svg">
+    <img src="assets/diagrams/architecture-light.svg" alt="TraceProof architecture: an AI agent and the LangGraph adapter send events to the Python Recorder, which writes a JSONL audit trace (the Spring AI recorder writes the same format); the deterministic verifier checks the trace against an independent policy, is called from the CLI, MCP server or playground, returns a pass or line-numbered findings, and can sign the result with an HMAC attestation" width="680">
+  </picture>
+</p>
+
+Recorders write a JSONL trace from trusted middleware; the verifier checks it against a policy supplied independently of the agent and returns a pass or line-numbered findings.
+
+<sub>Diagram made with [Archify](https://github.com/tt-a1i/archify); every component is traced to the source lines that implement it in [`assets/diagrams/architecture.archify.json`](assets/diagrams/architecture.archify.json).</sub>
+
+<details>
+<summary>Text version</summary>
+
 ```mermaid
 flowchart LR
  A[Agent audit log] --> C[TraceProof]
@@ -88,6 +106,8 @@ flowchart LR
  D --> E[Pass]
  D --> F[Findings and line numbers]
 ```
+
+</details>
 
 The checker observes; it never invokes the tools recorded in the trace. In a real deployment, produce events from trusted middleware rather than from model output.
 
