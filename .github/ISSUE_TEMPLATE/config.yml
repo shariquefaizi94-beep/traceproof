@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Ask a question or share an idea
+    url: https://github.com/shariquefaizi94-beep/traceproof/discussions
+    about: Questions, ideas and show-and-tell belong in Discussions
   - name: Documentation and support
     url: https://github.com/shariquefaizi94-beep/traceproof/blob/main/SUPPORT.md
     about: Installation, troubleshooting, and usage questions
