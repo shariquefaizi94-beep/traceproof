@@ -15,6 +15,8 @@ The verifier evaluates supplied evidence only; it neither authenticates the evid
 
 ## Unreleased
 
+- Add context-bound HMAC audit attestations, independent authentication/freshness checks, and bounded Prometheus snapshot metrics (see [guide](docs/production-evidence.md)).
+
 - Fix: traces are split on `\n` (with optional `\r`) only, so JSON strings containing U+2028, U+2029 or `\x85` no longer break parsing or shift reported line numbers.
 - Change: `TOKEN_BUDGET` and `CALL_BUDGET` are reported once, at the first event that exceeds the limit, instead of on every later event.
 

@@ -10,7 +10,7 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
 [![MCP](https://img.shields.io/badge/MCP-stdio-405873?style=flat-square)](traceproof/mcp_server.py)
 [![TraceProof checks](https://github.com/shariquefaizi94-beep/traceproof/actions/workflows/traceproof.yml/badge.svg)](https://github.com/shariquefaizi94-beep/traceproof/actions/workflows/traceproof.yml)
-[![Tests](https://img.shields.io/badge/CI%20tests-50%20passed-167D70?style=flat-square)](tests/)
+[![Tests](https://img.shields.io/badge/v0.2.0%20tests-50%20passed-167D70?style=flat-square)](tests/)
 [![Stars](https://img.shields.io/github/stars/shariquefaizi94-beep/traceproof?style=flat-square)](https://github.com/shariquefaizi94-beep/traceproof/stargazers)
 
 [**Install from PyPI**](https://pypi.org/project/traceproof-agent-audit/0.2.0/) · [**Live website**](https://shariquefaizi94-beep.github.io/traceproof/) · [Download v0.2.0](https://github.com/shariquefaizi94-beep/traceproof/releases/tag/v0.2.0) · [Quick start](#quick-start) · [Showcase](#showcase) · [Connect an AI agent](#connect-an-ai-agent) · [Trace format](docs/format.md)
@@ -20,6 +20,16 @@
 TraceProof is a local-first, deterministic verifier for AI-agent audit logs. Give it an independently defined policy and a JSONL trace. It checks whether the reported execution obeyed the declared boundaries and returns machine-readable violations with source line numbers.
 
 No LLM, API key, cloud account, or external service is required for the CLI.
+
+## Production evidence (unreleased on main)
+
+- Context-bound HMAC audit attestations: verify exact policy, trace, independent audit result, expected run and freshness; authentic failures remain failures.
+- Privacy-conscious Prometheus snapshot metrics without per-run or user-derived labels.
+- Negative tests for altered bytes, forged metadata, wrong keys and stale envelopes.
+
+[Hands-on authenticated evidence guide](docs/production-evidence.md) · [AgentDelta release evaluation](https://github.com/shariquefaizi94-beep/AgentDelta)
+
+These capabilities are available from source on main, not in the published v0.2.0 wheel. They do not prove runtime enforcement or prevent replay without consumer-side state.
 
 ## Showcase
 

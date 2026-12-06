@@ -23,12 +23,30 @@ jobs:
           code=$?
           set -e
           test "$code" -eq 1
+      - name: Authenticate evidence and export sanitized metrics
+        run: |
+          umask 077
+          keyfile=$(mktemp)
+          envelope=$(mktemp)
+          trap 'rm -f "$keyfile" "$envelope"' EXIT
+          python -c 'import secrets,sys; open(sys.argv[1],"wb").write(secrets.token_bytes(32))' "$keyfile"
+          python -m traceproof.attestation attest --policy examples/policy.json --trace examples/valid.jsonl --key-file "$keyfile" --key-id ci-demo --audience ci > "$envelope"
+          python -m traceproof.attestation verify --policy examples/policy.json --trace examples/valid.jsonl --key-file "$keyfile" --key-id ci-demo --audience ci --run-id demo-1 --envelope "$envelope"
+          python -m traceproof.attestation metrics --policy examples/policy.json --trace examples/valid.jsonl | grep '^traceproof_audit_passed 1$'
+          cp examples/valid.jsonl "$RUNNER_TEMP/tampered.jsonl"
+          printf '\n' >> "$RUNNER_TEMP/tampered.jsonl"
+          set +e
+          python -m traceproof.attestation verify --policy examples/policy.json --trace "$RUNNER_TEMP/tampered.jsonl" --key-file "$keyfile" --key-id ci-demo --audience ci --run-id demo-1 --envelope "$envelope"
+          code=$?
+          set -e
+          test "$code" -eq 2
       - name: Build and smoke-test wheel
         run: |
           python -m pip wheel --no-deps -w "$RUNNER_TEMP/wheels" .
           python -m pip install --no-deps "$RUNNER_TEMP"/wheels/*.whl
           cd "$RUNNER_TEMP"
           python -c "from importlib.resources import files; assert files('traceproof').joinpath('web','index.html').is_file()"
+          python -m traceproof.attestation --help
           traceproof --help
           traceproof-playground --help
       - name: Upload verified wheel

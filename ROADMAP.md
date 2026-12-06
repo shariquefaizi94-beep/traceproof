@@ -2,6 +2,9 @@
 
 The released v0.2.0 provides a local deterministic evidence verifier, CLI, MCP, LangGraph and Spring AI integrations, and a local playground. This document describes **candidate** improvements, not promises or completed features.
 
+## Implemented on main (unreleased)
+- Authenticated HMAC evidence envelopes with audience, run and time binding; privacy-conscious Prometheus snapshots. See [guide](docs/production-evidence.md).
+
 ## Near term — verification quality
 - Expand boundary and invariant regression tests, especially adversarial synthetic fixtures.
 - Document policy conventions and simplify mapping of application logs into schema v1.
@@ -13,7 +16,7 @@ The released v0.2.0 provides a local deterministic evidence verifier, CLI, MCP, 
 - Evaluate additional agent framework adapters based on community needs.
 
 ## Longer term — evidence integrity
-- Evaluate signed evidence envelopes and independently verified event provenance.
+- Evaluate asymmetric signing and independently verified event provenance; shared-secret authenticated envelopes are implemented on main.
 - Explore performance and bounded streaming options for larger traces.
 - Consider machine-readable interchange formats such as SARIF for CI findings.
 
