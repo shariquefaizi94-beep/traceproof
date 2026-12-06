@@ -1,0 +1,192 @@
+{
+ "schema_version": 1,
+ "diagram_type": "sequence",
+ "meta": {
+  "title": "TraceProof \u2014 one approved write, recorded then verified",
+  "output": "traceproof-approved-write.html",
+  "quality_profile": "showcase",
+  "locale": "en",
+  "repository": {
+   "url": "https://github.com/shariquefaizi94-beep/traceproof",
+   "provider": "github",
+   "link_mode": "web",
+   "revision": "62f46a8aa2b21099cf633f9f154e9c83dfbabff2"
+  }
+ },
+ "participants": [
+  {
+   "id": "agent",
+   "type": "external",
+   "label": "AI agent",
+   "sublabel": "untrusted"
+  },
+  {
+   "id": "rec",
+   "type": "backend",
+   "label": "Recorder",
+   "sublabel": "trusted middleware",
+   "sources": [
+    {
+     "path": "traceproof/recorder.py",
+     "line": 8,
+     "label": "Recorder"
+    }
+   ]
+  },
+  {
+   "id": "rev",
+   "type": "security",
+   "label": "Reviewer",
+   "sublabel": "independent human"
+  },
+  {
+   "id": "ver",
+   "type": "security",
+   "label": "Verifier",
+   "sublabel": "deterministic checks",
+   "sources": [
+    {
+     "path": "traceproof/core.py",
+     "line": 146,
+     "label": "verify()"
+    }
+   ]
+  },
+  {
+   "id": "ci",
+   "type": "frontend",
+   "label": "CI or auditor",
+   "sublabel": "CLI, MCP, playground",
+   "sources": [
+    {
+     "path": "traceproof/__main__.py",
+     "line": 21,
+     "label": "CLI verify"
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "from": 150,
+   "to": 262,
+   "label": "Record the run"
+  },
+  {
+   "from": 272,
+   "to": 384,
+   "label": "Gate the write"
+  },
+  {
+   "from": 394,
+   "to": 530,
+   "label": "Verify later"
+  }
+ ],
+ "messages": [
+  {
+   "id": "m1",
+   "from": "agent",
+   "to": "rec",
+   "y": 165,
+   "label": "retrieve doc",
+   "note": "only documents in the policy"
+  },
+  {
+   "id": "m2",
+   "from": "agent",
+   "to": "rec",
+   "y": 215,
+   "label": "cite doc",
+   "note": "must have been retrieved first"
+  },
+  {
+   "id": "m3",
+   "from": "rec",
+   "to": "rev",
+   "y": 285,
+   "label": "exact action to approve",
+   "variant": "security"
+  },
+  {
+   "id": "m4",
+   "from": "rev",
+   "to": "rec",
+   "y": 313,
+   "label": "approval + expiry",
+   "variant": "return"
+  },
+  {
+   "id": "m5",
+   "from": "agent",
+   "to": "rec",
+   "y": 345,
+   "label": "write tool call + approval_id",
+   "variant": "emphasis",
+   "note": "one-time use, same action"
+  },
+  {
+   "id": "m55",
+   "from": "rec",
+   "to": "ci",
+   "y": 405,
+   "label": "trace.jsonl",
+   "variant": "dashed"
+  },
+  {
+   "id": "m6",
+   "from": "ci",
+   "to": "ver",
+   "y": 445,
+   "label": "verify(policy, trace)",
+   "variant": "emphasis",
+   "note": "policy written apart from the agent"
+  },
+  {
+   "id": "m7",
+   "from": "ver",
+   "to": "ci",
+   "y": 500,
+   "label": "PASS or line-numbered findings",
+   "variant": "return"
+  }
+ ],
+ "activations": [
+  {
+   "participant": "rec",
+   "from": 160,
+   "to": 355,
+   "type": "backend"
+  },
+  {
+   "participant": "rev",
+   "from": 280,
+   "to": 318,
+   "type": "security"
+  },
+  {
+   "participant": "ver",
+   "from": 440,
+   "to": 506,
+   "type": "security"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "What PASS means",
+   "items": [
+    "Scope, approvals, replays, citations and budgets all hold",
+    "For the supplied trace only, not runtime enforcement"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Typical findings",
+   "items": [
+    "WRITE_UNAPPROVED, APPROVAL_REPLAY, CITATION_UNSEEN",
+    "TOOL_SCOPE, CALL_BUDGET, TOKEN_BUDGET"
+   ]
+  }
+ ]
+}

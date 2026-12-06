@@ -111,6 +111,19 @@ flowchart LR
 
 The checker observes; it never invokes the tools recorded in the trace. In a real deployment, produce events from trusted middleware rather than from model output.
 
+### One approved write, end to end
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/approved-write-sequence-dark.svg">
+    <img src="assets/diagrams/approved-write-sequence-light.svg" alt="Sequence of one approved write: the AI agent retrieves and cites a document through the Recorder, a separate reviewer approves the exact action with an expiry, the agent makes the write call with that approval ID, the Recorder writes trace.jsonl, and later CI or an auditor asks the Verifier to check the trace against the policy and gets PASS or line-numbered findings." width="760">
+  </picture>
+</p>
+
+Recording and checking are separate on purpose: the agent never writes its own trace, and the verifier runs later against a policy the agent never saw. Change the reviewer, reuse the approval or edit the action, and verification fails with the exact line.
+
+<sub>Made with [Archify](https://github.com/tt-a1i/archify); each step links to the code that implements it in [`assets/diagrams/approved-write-sequence.archify.json`](assets/diagrams/approved-write-sequence.archify.json).</sub>
+
 ## Connect an AI agent
 
 Install the optional MCP integration in a virtual environment:
