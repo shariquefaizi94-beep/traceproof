@@ -9,6 +9,7 @@
 [![PyPI](https://img.shields.io/pypi/v/traceproof-agent-audit?style=flat-square&color=167D70)](https://pypi.org/project/traceproof-agent-audit/0.2.0/)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
 [![MCP](https://img.shields.io/badge/MCP-stdio-405873?style=flat-square)](traceproof/mcp_server.py)
+[![M8ven Score](https://m8ven.ai/badge/mcp/shariquefaizi94-beep-traceproof-ajstm4?v=6bfe5d989cb77145aba9d6118b80af26)](https://m8ven.ai/mcp/shariquefaizi94-beep-traceproof-ajstm4?s=readme)
 [![TraceProof checks](https://github.com/shariquefaizi94-beep/traceproof/actions/workflows/traceproof.yml/badge.svg)](https://github.com/shariquefaizi94-beep/traceproof/actions/workflows/traceproof.yml)
 [![Tests](https://img.shields.io/badge/v0.2.0%20tests-50%20passed-167D70?style=flat-square)](tests/)
 [![Stars](https://img.shields.io/github/stars/shariquefaizi94-beep/traceproof?style=flat-square)](https://github.com/shariquefaizi94-beep/traceproof/stargazers)
