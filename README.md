@@ -38,6 +38,8 @@ These capabilities are available from source on main, not in the published v0.2.
 
 ## Showcase
 
+[Did Claude get approval before updating the ticket?](examples/claude_ticket/README.md) Replay two traces, watch the walkthrough, or record a real Claude tool proposal against a local mock ticket.
+
 A simulated IT support agent reads a ticket, receives independent approval for a write, and cites its retrieved runbook. The unsafe fixture instead retrieves across tenants, makes an out-of-scope tool call, writes without review, cites unobserved evidence and exceeds its token budget.
 
 <img src="assets/showcase.svg" alt="Recorded demo results: eight valid events passed; seven unsafe events produced five line-specific findings" width="1000"/>
