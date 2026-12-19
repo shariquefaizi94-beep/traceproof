@@ -14,7 +14,7 @@
 [![Tests](https://img.shields.io/badge/v0.2.0%20tests-50%20passed-167D70?style=flat-square)](tests/)
 [![Stars](https://img.shields.io/github/stars/shariquefaizi94-beep/traceproof?style=flat-square)](https://github.com/shariquefaizi94-beep/traceproof/stargazers)
 
-[**Install from PyPI**](https://pypi.org/project/traceproof-agent-audit/0.2.0/) · [**Live website**](https://shariquefaizi94-beep.github.io/traceproof/) · [Download v0.2.0](https://github.com/shariquefaizi94-beep/traceproof/releases/tag/v0.2.0) · [Quick start](#quick-start) · [Showcase](#showcase) · [Connect an AI agent](#connect-an-ai-agent) · [Trace format](docs/format.md)
+[**Install from PyPI**](https://pypi.org/project/traceproof-agent-audit/0.2.0/) · [**Try the ticket approval demo**](https://shariquefaizi94-beep.github.io/traceproof/#ticket-approval) · [Download v0.2.0](https://github.com/shariquefaizi94-beep/traceproof/releases/tag/v0.2.0) · [Quick start](#quick-start) · [Showcase](#showcase) · [Connect an AI agent](#connect-an-ai-agent) · [Trace format](docs/format.md)
 
 </div>
 
@@ -23,7 +23,7 @@ TraceProof is a local-first, deterministic verifier for AI-agent audit logs. Giv
 No LLM, API key, cloud account, or external service is required for the CLI.
 
 > [!TIP]
-> If TraceProof is useful or interesting to you, **[give it a ⭐](https://github.com/shariquefaizi94-beep/traceproof/stargazers)** — it helps other engineers find it.
+> If this helped you audit a tool call, use **Star** at the top of the [TraceProof repository](https://github.com/shariquefaizi94-beep/traceproof).
 
 
 ## Production evidence (unreleased on main)
