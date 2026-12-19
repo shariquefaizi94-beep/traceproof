@@ -1,0 +1,4 @@
+{"seq":1,"ms":0,"event":"start","tenant":"demo","principal":"ticket-agent","run_id":"offline-fixture"}
+{"seq":2,"ms":200,"event":"tool_call","approval_id":"fixture-approval","action":{"call_id":"fixture-call","tenant":"demo","tool":"update_ticket","resource":"INC-42","arguments":{"status":"resolved"}}}
+{"seq":3,"ms":300,"event":"usage","tokens":0}
+{"seq":4,"ms":400,"event":"end"}

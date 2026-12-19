@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "tenant": "demo",
+  "principal": "ticket-agent",
+  "reviewers": [
+    "local-reviewer"
+  ],
+  "tools": {
+    "update_ticket": {
+      "mode": "write",
+      "resources": [
+        "INC-42"
+      ]
+    }
+  },
+  "documents": [],
+  "max_calls": 1,
+  "max_tokens": 8192
+}
